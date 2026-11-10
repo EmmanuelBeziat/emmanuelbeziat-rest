@@ -14,7 +14,7 @@
     "build": "tsc",
     "dev": "tsc && node --watch --env-file-if-exists=.env dist/index.js",
     "prod": "tsc && node --env-file-if-exists=.env dist/index.js",
-    "deploy": "tsc && pm2 start dist/index.js --name 'emmanuelb-rest' --node-args='--env-file-if-exists=.env' || pm2 reload emmanuelb-rest --update-env",
+    "deploy": "tsc && (pm2 reload emmanuelb-rest --update-env || pm2 start dist/index.js --name 'emmanuelb-rest' --node-args='--env-file-if-exists=.env')",
     "test": "vitest --run",
     "lint": "npx eslint src",
     "prepare": "husky"
