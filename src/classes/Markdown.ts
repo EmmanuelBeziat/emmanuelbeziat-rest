@@ -1,5 +1,5 @@
 import slug from 'slug'
-import MarkdownIt, { type Options as MarkdownItOptions, type PluginWithOptions } from 'markdown-it'
+import MarkdownIt, { type MarkdownItOptions, type MarkdownIt as MarkdownItInstance } from 'markdown-it'
 import MarkdownItAttrs from 'markdown-it-attrs'
 import MarkdownItBlockEmbed from 'markdown-it-block-embed'
 import MarkdownItAnchor from 'markdown-it-anchor'
@@ -26,7 +26,7 @@ const highlight = (code: string, lang: string): string => {
  * Markdown renderer configured with the markdown-it plugins
  */
 class Markdown {
-	private md: MarkdownIt
+	private md: MarkdownItInstance
 
 	constructor () {
 		const markdownItOptions: MarkdownItOptions = {
@@ -52,7 +52,7 @@ class Markdown {
 		}
 
 		const md = new MarkdownIt(markdownItOptions)
-			.use(MarkdownItAttrs as unknown as PluginWithOptions)
+			.use(MarkdownItAttrs as unknown as (md: MarkdownItInstance) => void)
 			.use(MarkdownItLazyLoading)
 			.use(MarkdownItBlockEmbed, blockEmbedOptions)
 			.use(MarkdownItAnchor, anchorOptions)
