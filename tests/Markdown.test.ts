@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import Markdown from '../src/classes/Markdown.js'
 
 describe('Markdown Class', () => {
@@ -20,6 +20,20 @@ describe('Markdown Class', () => {
 		expect(output).toContain('<code class="language-javascript">')
 		expect(output).toContain('const')
 		expect(output).toContain('1')
+	})
+
+	it('loads a Prism language on first use', () => {
+		const output = Markdown.renderMarkdown('```yaml\nkey: value\n```')
+
+		expect(output).toContain('<code class="language-yaml">')
+		expect(output).toContain('class="token')
+	})
+
+	it('escapes code blocks with an unknown or missing language', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+		expect(Markdown.renderMarkdown('```nope\n<b>\n```')).toContain('<code class="language-nope">&lt;b&gt;')
+		expect(Markdown.renderMarkdown('```\n<b>\n```')).toContain('<pre><code>&lt;b&gt;')
 	})
 
 	it('generates anchor links for headings', () => {

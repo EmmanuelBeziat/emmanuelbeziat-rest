@@ -1,16 +1,26 @@
 import slug from 'slug'
 import MarkdownIt, { type Options as MarkdownItOptions, type PluginWithOptions } from 'markdown-it'
-import MarkdownItPrism from 'markdown-it-prism'
 import MarkdownItAttrs from 'markdown-it-attrs'
 import MarkdownItBlockEmbed from 'markdown-it-block-embed'
 import MarkdownItAnchor from 'markdown-it-anchor'
 import MarkdownItSmartArrows from 'markdown-it-smartarrows'
 import MarkdownItLazyLoading from 'markdown-it-image-lazy-loading'
+import Prism from 'prismjs'
+import loadLanguages from 'prismjs/components/index.js'
 
-import 'prismjs/components/prism-php.min.js'
-import 'prismjs/components/prism-markdown.min.js'
-import 'prismjs/components/prism-pug.min.js'
-import 'prismjs/components/prism-markup-templating.min.js'
+/**
+ * Highlights a code block with Prism, loading the language on first use
+ * @param code Raw code to highlight
+ * @param lang Language of the code block
+ * @returns Highlighted HTML, or an empty string to let markdown-it escape the code when Prism doesn't know the language
+ */
+const highlight = (code: string, lang: string): string => {
+	if (lang && !Prism.languages[lang]) {
+		loadLanguages(lang)
+	}
+	const grammar = Prism.languages[lang]
+	return grammar ? Prism.highlight(code, grammar, lang) : ''
+}
 
 /**
  * Markdown renderer configured with the markdown-it plugins
@@ -23,7 +33,8 @@ class Markdown {
 			html: true,
 			breaks: true,
 			langPrefix: 'language-',
-			typographer: true
+			typographer: true,
+			highlight
 		}
 
 		const blockEmbedOptions = {
@@ -45,7 +56,6 @@ class Markdown {
 			.use(MarkdownItLazyLoading)
 			.use(MarkdownItBlockEmbed, blockEmbedOptions)
 			.use(MarkdownItAnchor, anchorOptions)
-			.use(MarkdownItPrism)
 			.use(MarkdownItSmartArrows)
 
 		this.md = md
