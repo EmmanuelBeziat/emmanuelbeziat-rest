@@ -52,7 +52,7 @@ class MarkdownContentService<T extends { slug: string } = { slug: string }> {
 			throw new Error(`Content path is not a directory: ${this.contentPath}`)
 		}
 
-		const files = await glob(`${this.contentPath}/*.md`)
+		const files = await glob('*.md', { cwd: this.contentPath, absolute: true })
 		if (!files.length) {
 			log.warn(`No markdown files found in ${this.contentPath}`)
 			this.isInitialized = true
